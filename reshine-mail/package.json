@@ -1,0 +1,21 @@
+{
+  "name": "reshine-mail",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "test": "node --test",
+    "db:local": "wrangler d1 migrations apply DB --local",
+    "db:remote": "wrangler d1 migrations apply DB --remote",
+    "setup": "node scripts/setup.mjs",
+    "test:setup": "node test/setup.test.mjs"
+  },
+  "dependencies": {
+    "jose": "^6.2.12",
+    "postal-mime": "^2.4.3"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}

@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+const base='http://127.0.0.1:8787';
+const call=(path,method='GET',body,secret)=>fetch(base+path,{method,headers:{Origin:base,'Content-Type':'application/json',...(secret?{Authorization:'Bearer '+secret}:{})},...(body?{body:JSON.stringify(body)}:{})});
+assert.equal((await fetch(base)).status,200);
+const alias='qa'+Date.now();
+let response=await call('/api/inboxes','POST',{alias});assert.equal(response.status,201);let box=await response.json();
+const firstId=box.id;response=await call('/api/inboxes','POST',{alias});assert.equal(response.status,200);box=await response.json();assert.equal(box.id,firstId);assert.equal(box.reusable,true);
+assert.equal((await call('/api/inboxes/'+box.id+'/messages')).status,200);assert.equal((await call('/api/inboxes/00000000-0000-0000-0000-000000000000/messages')).status,404);
+response=await call('/api/inboxes/'+box.id+'/messages','GET',null,box.token);assert.equal(response.status,200);assert.deepEqual((await response.json()).messages,[]);
+assert.equal((await fetch(base+'/api/inboxes',{method:'POST',headers:{Origin:'https://other.example','Content-Type':'application/json'},body:'{}'})).status,403);
+assert.equal((await call('/api/inboxes/'+box.id,'DELETE',null,box.token)).status,200);
+assert.equal((await call('/api/inboxes/'+box.id+'/messages','GET',null,box.token)).status,200);
+console.log('PASS: static page, create, reopen same address, authorization, origin and clearing messages without disabling address');
