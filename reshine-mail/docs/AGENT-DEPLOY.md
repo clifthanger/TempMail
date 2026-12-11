@@ -1,6 +1,25 @@
 # Agent Deploy Guide — TempMail di Cloudflare Workers
 
-> Dokumen ini ditulis untuk **AI agent** (Claude, Codex, Hermes, dsb.) yang ditugaskan meng-install TempMail ke Cloudflare Workers end-to-end. Semua perintah di bawah siap dieksekusi lewat shell. Dokumen untuk manusia ada di [../README.md](../README.md) dan [README.md](../reshine-mail/README.md).
+> ## Super prompt untuk agent
+>
+> Salin prompt ini ke AI agent (Claude, Codex, Hermes, Cursor, dll) untuk meng-install TempMail ke akun Cloudflare dari nol:
+>
+> ```
+> Baca dan pahami https://github.com/clifthanger/TempMail/blob/main/reshine-mail/docs/AGENT-DEPLOY.md.
+> Clone repo https://github.com/clifthanger/TempMail lalu install aplikasinya ke akun Cloudflare saya
+> mengikuti dokumen tersebut TEPAT urutan langkahnya. Detail yang saya set:
+> - Domain utama: CONTOH.COM (sudah Active di akun Cloudflare saya)
+> - Domain tambahan (opsional): –
+> - Mode: PUBLIC_ENABLED=true (temp-mail publik)
+> - Nama worker: reshine-mail
+> - CLOUDFLARE_API_TOKEN sudah tersedia di environment; JANGAN menuliskannya ke file manapun.
+> Selesai setelah verifikasi lolos: buat inbox = 201, klaim ulang alamat sama tanpa token = 200 reusable,
+> cron terdaftar. Laporkan URL hasil, version ID, dan hasil tiap langkah verifikasi.
+> ```
+>
+> (Untuk mode private Access, ganti `PUBLIC_ENABLED=true` dengan `false` dan beri tahu agent untuk mengikuti bagian Access di dokumen ini.)
+
+> Dokumen ini ditulis untuk **AI agent** (Claude, Codex, Hermes, dsb.) yang ditugaskan meng-install TempMail ke Cloudflare Workers end-to-end. Semua perintah di bawah siap dieksekusi lewat shell. Panduan manusia ada di [README utama](../../README.md) dan [README.md](../README.md).
 
 ## Prasyarat
 

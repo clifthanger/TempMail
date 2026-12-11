@@ -1,48 +1,89 @@
-# TempMail / Reshine Mail
+# TempMail
 
-Temporary email pribadi dengan alamat yang bisa dipakai ulang kapan saja, berjalan di Cloudflare Workers + D1 + Email Routing. Mendukung banyak domain sekaligus (mis. `mail.contoh.com` dan `mail.contoh.org`) dari satu deployment.
+Temporary email self-hosted di Cloudflare Workers + D1 + Email Routing. Alamat bisa dipakai ulang kapan saja, mendukung banyak domain dari satu deployment, deteksi OTP & magic link otomatis.
+
+> Instalasi paling gampang: pakai AI agent. Kirim prompt ini ke agent lu (Claude, Codex, Hermes, dll):
+> *"Baca `reshine-mail/docs/AGENT-DEPLOY.md` di https://github.com/clifthanger/TempMail, lalu install ke akun Cloudflare saya. Domain: `contoh.com`. Ikuti semua langkah dan verifikasi sampai selesai."*
+>
+> Mau manual? Ikuti panduan copas di bawah.
 
 ## Fitur
 
-- **Alamat kustom** — pilih nama sendiri (1–32 karakter), atau klik "Email baru" untuk nama acak.
-- **Buka ulang kapan saja** — tidak ada masa tunggu. Ketik nama yang sama, inbox langsung kebuka lagi; frontend menyimpan riwayat token di browser sehingga buka ulang bekerja bahkan setelah tab ditutup.
-- **Email sebelum inbox dibuat tetap diterima (auto-buffer)** — email yang datang ke alamat yang belum pernah dibuat tidak dibounce; ia ditampung maksimal 24 jam dan otomatis muncul begitu inbox dengan alamat yang sama dibuat. Penyimpanan terikat pada alamat penerima persis (lowercase), tidak pernah berpindah ke alamat lain.
-- **Retensi 30 hari** — inbox aktif 30 hari (`INBOX_TTL_SECONDS`), pesan di dalamnya tersimpan & terbaca 30 hari. Maksimal 50 pesan per inbox.
-- **Deteksi OTP & magic link** — badge `OTP <kode>` muncul langsung di daftar pesan; klik badge untuk menyalin tanpa membuka email. Di dalam preview tersedia tombol "Salin kode" dan "Buka Magic Link" (tab baru).
-- **Multi-domain** — satu worker melayani beberapa domain; suffix alamat mengikuti hostname yang dibuka, dan tiap domain adalah inbox yang independen (`nama@a.com` ≠ `nama@b.com`).
-- **Dua mode akses** — public (`PUBLIC_ENABLED=true`, tanpa login) atau private (Cloudflare Access; inbox terikat ke akun dan tidak bisa diambil orang lain).
-- **Kebersihan otomatis** — cron workers membersihkan pesan >30 hari, inbox ownerless yang expired, dan rate-limit entries.
+- Alamat kustom 1–32 karakter, dibuka ulang kapan saja tanpa masa tunggu
+- Email yang datang sebelum inbox dibuat tetap diterima (auto-buffer 24 jam)
+- Inbox & pesan tersimpan 30 hari, maks. 50 pesan per inbox
+- Badge `OTP <kode>` di daftar pesan — klik untuk salin; tombol "Buka Magic Link" di preview
+- Multi-domain: satu worker melayani `MAIL_DOMAINS`, suffix alamat mengikuti hostname yang dibuka
+- Public mode (tanpa login) atau private (Cloudflare Access)
 
-## API (ringkas)
+## Instalasi manual (copas)
 
-| Endpoint | Keterangan |
-|---|---|
-| `POST /api/inboxes` | Buat / klaim ulang inbox `{ "alias": "nama" }` → `{ id, address, token, expires_at }`. Token = bukti kepemilikan, simpan. |
-| `GET /api/inboxes/:id/messages` | Daftar pesan (header `Authorization: Bearer <token>`). |
-| `DELETE /api/inboxes/:id` | Hapus semua pesan, alamat tetap aktif. |
-
-## Mulai cepat
+Prasyarat: Node.js 22+, git, akun Cloudflare dengan **domain yang sudah Active**, dan [API token](https://dash.cloudflare.com/profile/api-tokens) dengan izin: Workers Scripts (Edit), D1 (Edit), Zone (Read), DNS (Edit), Email Routing Rules (Edit), Workers Routes (Edit), Zone Settings (Edit).
 
 ```sh
+# 1. Clone & install dependensi
 git clone https://github.com/clifthanger/TempMail.git
 cd TempMail/reshine-mail
 npm ci
-npm run setup
+
+# 2. Login Cloudflare & lihat account_id
+npx wrangler login
+npx wrangler whoami
+
+# 3. Salin config, lalu edit (lihat tabel di bawah)
+cp wrangler.example.jsonc wrangler.jsonc
+
+# 4. Buat database D1 — catat database_id dari outputnya
+npx wrangler d1 create reshine-mail
+
+# 5. Isi database_id di wrangler.jsonc, lalu apply migrations
+npx wrangler d1 migrations apply reshine-mail --remote
+
+# 6. Deploy
+npx wrangler deploy
 ```
 
-Installer otomatis membuat D1, migrations, secret, dan deploy. Pilih akun/domain aktif dan masukkan email whitelist; resource lainnya memakai nama default.
+Yang diedit di `wrangler.jsonc`:
 
-- **[Panduan manusia](reshine-mail/README.md)** — instalasi manual, konfigurasi, penggunaan, pengembangan.
-- **[Panduan agen](reshine-mail/docs/AGENT-DEPLOY.md)** — daftar perintah siap-eksekusi untuk AI agent yang meng-install ke Cloudflare Workers end-to-end, termasuk izin API token yang dibutuhkan dan cara verifikasi hasil deploy.
+| Bagian | Isi |
+| --- | --- |
+| `account_id` | dari `wrangler whoami` |
+| `routes[0].pattern` | hostname web, mis. `mail.contoh.com` |
+| `vars.MAIL_DOMAIN` | domain email, mis. `contoh.com` |
+| `vars.MAIL_DOMAINS` | semua domain yang dilayani, dipisah koma |
+| `vars.PUBLIC_ENABLED` | `"true"` = temp-mail publik tanpa login; `"false"` = private via Cloudflare Access |
+| `d1_databases[0].database_id` | hasil langkah 4 |
 
-## Struktur
+Bila ingin lebih dari satu domain, tambahkan juga route `{ "pattern": "mail.domain2.com", "custom_domain": true }` dan masukkan domainnya ke `MAIL_DOMAINS`.
 
+## Aktifkan email masuk
+
+Untuk **setiap** domain:
+
+1. Dashboard Cloudflare → pilih domain → **Email Routing**.
+2. **Enable Email Routing** → ikuti wizard (record MX/TXT dibuat otomatis).
+3. Aturan **Catch-all** → action **Send to a Worker** → pilih worker yang tadi dideploy.
+4. Untuk private mode: buat aplikasi **Cloudflare Access (Self-hosted)** untuk hostname web, lalu isi `ACCESS_TEAM_DOMAIN` dan `ACCESS_AUD` di `wrangler.jsonc` dan deploy ulang.
+
+## Uji
+
+1. Buka `https://mail.contoh.com` → buat inbox, mis. `tespertama`.
+2. Kirim email dari Gmail/layanan lain ke `tespertama@contoh.com`.
+3. Pesan muncul dalam 5 detik (auto-refresh). Email yang dikirim sebelum inbox dibuat juga sudah menunggu di dalam.
+4. Buka ulang nama yang sama kapan pun — inbox kebuka lagi beserta pesan lama.
+
+Kalau email tidak masuk: cek status Email Routing, catch-all sudah menunjuk ke worker, dan MX terpasang. Debug log: `npx wrangler tail`.
+
+## Pengembangan lokal (opsional)
+
+```sh
+cp .dev.vars.example .dev.vars   # berisi DEV_LOCAL=true
+npm run db:local
+npm run dev                      # http://127.0.0.1:8787
 ```
-reshine-mail/
-├── src/index.js          # Worker: API + email handler + cron
-├── src/policy.js         # Normalisasi alias, validasi, konstanta
-├── public/               # Frontend (vanilla JS, tanpa build step)
-├── migrations/           # Skema D1
-├── scripts/setup.mjs     # Installer otomatis interaktif
-└── test/                 # Unit + smoke test (node --test)
-```
+
+Data D1 lokal terpisah dari produksi. Tes: `node --test` (smoke test butuh server dev hidup).
+
+## Instalasi otomatis (alternatif)
+
+`npm run setup` menjalankan installer interaktif (buat Access, DNS, deploy sekali jalan). Panduannya: [README-AUTO.md](reshine-mail/README-AUTO.md).
