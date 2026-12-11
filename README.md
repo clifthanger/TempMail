@@ -1,6 +1,6 @@
 # TempMail / Reshine Mail
 
-Temporary email pribadi dengan alamat yang bisa dipakai ulang kapan saja, berjalan di Cloudflare Workers + D1 + Email Routing. Mendukung banyak domain sekaligus (mis. `mail.reshine.my.id`, `mail.klp.my.id`, `mail.hen.my.id`, `mail.craftie.my.id`) dari satu deployment.
+Temporary email pribadi dengan alamat yang bisa dipakai ulang kapan saja, berjalan di Cloudflare Workers + D1 + Email Routing. Mendukung banyak domain sekaligus (mis. `mail.contoh.com` dan `mail.contoh.org`) dari satu deployment.
 
 ## Fitur
 

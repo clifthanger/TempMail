@@ -105,10 +105,10 @@ E2E email delivery butuh email masuk nyata: kirim dari akun eksternal ke `smoket
 - **Jangan** ubah skema D1 tanpa migration file baru di `migrations/`. Status quo desain: semua fitur baru harus bisa jalan dengan tabel `inboxes`/`messages`/`rate_limits` yang ada (contoh: buffering email pakai sentinel `owner_key='auto'`, bukan tabel baru).
 - Rollback: simpan snapshot source sebelum edit, dan `npx wrangler rollback` dari output `deployments list` bila deploy baru bermasalah.
 
-## Catatan perilaku yang disengaja (jangan "perbaiki")
+## Perilaku by design (bukan bug, tidak perlu "diperbaiki")
 
-1. **Tidak ada masa tunggu** — inbox public aktif boleh diklaim ulang siapa pun yang tahu namanya. Keputusan owner.
-2. **Retensi 30 hari** (`RETENTION_SECONDS=2592000` di `src/index.js`, `INBOX_TTL_SECONDS` di vars) — bukan 1 jam.
+1. **Tidak ada masa tunggu klaim** — inbox public aktif boleh dibuka ulang siapa pun yang tahu nama alamatnya; token di browser adalah bukti kepemilikan.
+2. **Retensi 30 hari** — `RETENTION_SECONDS=2592000` di `src/index.js` dan `INBOX_TTL_SECONDS=2592000` di vars.
 3. **Auto-buffer 24 jam** untuk email ke alamat yang belum dibuka, di-key exact lowercase address.
-4. Max 50 pesan per inbox; pesan ke-51 tidak disimpan.
+4. Maks. 50 pesan per inbox; pesan ke-51 tidak disimpan.
 5. Multi-domain: `mailDomainFor()` memilih suffix dari hostname, dibatasi `MAIL_DOMAINS`.

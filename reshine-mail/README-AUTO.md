@@ -60,7 +60,7 @@ Token hanya berada dalam memori proses dan environment child Wrangler, tidak dis
 | Access policy | `Reshine whitelist` |
 | Login provider | Cloudflare, provider khusus `Reshine Mail Login` |
 | Sesi login | 24 jam |
-| Masa simpan pesan | 1 jam |
+| Masa simpan pesan | 30 hari (maks. 50 pesan per inbox) |
 | Cleanup | Cron setiap 5 menit |
 
 Email whitelist adalah **email akun login Cloudflare**, misalnya Gmail pengguna. Itu berbeda dengan alamat temporary `test@example.com`. Username temporary dibuat di web setelah instalasi, bukan sebagai resource Cloudflare terpisah. Karena itu tidak perlu menanyakan username inbox di installer.
@@ -119,8 +119,8 @@ Pada akun baru yang berbeda, gunakan clone/folder bersih agar state instalasi la
 1. Buka URL dalam incognito: pastikan muncul login Access.
 2. Login menggunakan akun Cloudflare yang emailnya masuk whitelist.
 3. Klik Nama kustom dan buat misalnya `test`.
-4. Kirim email dari Gmail/layanan lain ke `test@DOMAIN`. **Inbox harus dibuat sebelum email dikirim.**
-5. Periksa pesan masuk. Alamat bisa dibuka ulang dengan identitas login yang sama, sementara setiap pesan dihapus setelah satu jam.
+4. Kirim email dari Gmail/layanan lain ke `test@DOMAIN`. Email yang datang sebelum inbox dibuat juga diterima (auto-buffer, ditampung sampai 24 jam).
+5. Periksa pesan masuk. Alamat bisa dibuka ulang dengan identitas login yang sama, sementara pesan tersimpan 30 hari.
 
 Status ready dari API belum membuktikan SMTP end-to-end; pengiriman email uji tetap perlu dilakukan. DNS dan sertifikat custom domain mungkin membutuhkan waktu propagasi. Jika wizard Email Routing meminta verifikasi destination address atau persetujuan lain, selesaikan di dashboard lalu jalankan ulang. Installer tidak dapat mengotomatisasi verifikasi kepemilikan email dari mailbox luar.
 

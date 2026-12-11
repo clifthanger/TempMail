@@ -149,7 +149,7 @@ Panduan resmi: [route emails](https://developers.cloudflare.com/email-service/ge
 2. Login dengan email yang diizinkan; buat username kustom, misalnya `tespertama`.
 3. Kirim email dari layanan email lain ke `tespertama@example.com`. Periksa apakah pesan tampil dan bisa dibaca.
 4. Tutup dan buka web lagi, atau buka username itu di browser lain dengan identitas login yang sama. Alamat harus dapat dipakai kembali.
-5. Setelah satu jam, pesan lama tidak ditampilkan. Penghapusan fisik mengikuti cron lima menit.
+5. Setelah 30 hari, pesan lama tidak ditampilkan. Penghapusan fisik mengikuti cron lima menit.
 6. Bila menguji dengan akun whitelist kedua, pastikan akun tersebut tidak dapat membuka username milik akun pertama.
 
 ## Mesin baru, akun Cloudflare yang sama
@@ -164,7 +164,7 @@ Akun Cloudflare baru berarti instalasi baru dengan database dan Access baru. Pan
 
 | File | Yang diedit |
 | --- | --- |
-| `public/index.html` | Teks, struktur halaman, label pesan satu jam |
+| `public/index.html` | Teks, struktur halaman, label retensi pesan |
 | `public/style.css` | Font, warna, ukuran, layout, tema |
 | `public/motion.js` | Animasi geometris, reveal, hover |
 | `public/app.js` | Interaksi tombol, polling inbox, dialog |
@@ -174,7 +174,7 @@ Akun Cloudflare baru berarti instalasi baru dengan database dan Access baru. Pan
 
 Untuk domain lain, ganti juga teks domain di `index.html` (terutama suffix form username dan label hero); alamat yang sebenarnya dibuat API mengikuti `MAIL_DOMAIN`.
 
-Uji dengan `npm run dev`, lalu `npm run deploy`. Bila ada migrasi baru, jalankan `npm run db:remote` sebelum deploy sesuai kebutuhan perubahan. Durasi pesan satu jam saat ini juga ditulis langsung pada handler/query dan UI; mengubah `INBOX_TTL_SECONDS` saja **tidak** mengubah masa simpan pesan.
+Uji dengan `npm run dev`, lalu `npm run deploy`. Bila ada migrasi baru, jalankan `npm run db:remote` sebelum deploy sesuai kebutuhan perubahan. Masa simpan pesan (default 30 hari) ditulis pada konstanta `RETENTION_SECONDS` di `src/index.js`, sedangkan umur inbox diatur lewat `INBOX_TTL_SECONDS` di vars; keduanya independen.
 
 ## Sebelum diunggah ke GitHub
 
