@@ -4,6 +4,7 @@
 
 ## Prasyarat
 
+0. **Domain sudah aktif di akun Cloudflare.** Untuk akun yang benar-benar kosong: beli/pindahkan domain dulu (Dashboard → Add a domain → ikuti petunjuk nameserver → tunggu status **Active**, bisa 5 menit–24 jam). Semua langkah di bawah butuh zone yang sudah Active. Kalau belum ada domain sama sekali, beli dulu (Registrar Cloudflare bisa langsung aktif).
 1. Node.js ≥ 22 (`node --version`), npm, git.
 2. **Cloudflare API Token** dengan izin berikut (buat di dashboard → My Profile → API Tokens):
 
@@ -59,7 +60,7 @@ npx wrangler deploy
 | `INBOX_PER_HOUR` | `0` | rate limit buat-inbox per IP/jam; 0 = off |
 | `PUBLIC_ENABLED` | `true` untuk temp-mail publik, `false` untuk mode private Access | mode akses |
 
-Mode private (opsional): tambahkan `ACCESS_TEAM_DOMAIN` dan `ACCESS_AUD` dari aplikasi Cloudflare Access.
+Mode private (opsional): buat aplikasi Access dulu — Dashboard → Zero Trust → Access → Applications → Add self-hosted app (domain: `mail.domainlu.com`, policy: Allow untuk email lu) → copy **AUD tag** dari halaman aplikasi → isi `ACCESS_TEAM_DOMAIN` (mis. `<team>.cloudflareaccess.com`) dan `ACCESS_AUD` di vars. Tanpa dua var ini, mode private tidak aktif dan worker menolak request kecuali `PUBLIC_ENABLED=true`.
 
 ## Email Routing (wajib, per domain)
 
