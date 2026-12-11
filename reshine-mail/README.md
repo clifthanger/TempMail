@@ -6,16 +6,17 @@ Web inbox pribadi di Cloudflare Workers + D1 + Email Routing + Access. Tidak per
 
 ## Cara kerja
 
-- Login melalui Cloudflare Access; hanya email dalam Allow policy yang boleh masuk.
+- **Dua mode akses.** `PUBLIC_ENABLED=false` (default): login via Cloudflare Access, hanya email dalam Allow policy yang boleh masuk, dan alamat terikat pada identitas login. `PUBLIC_ENABLED=true`: tanpa login; siapa pun yang tahu nama alamat bisa membukanya — token di browser adalah satu-satunya bukti kepemilikan.
 - Buat alamat acak atau username kustom, misalnya `test@example.com`.
-- Alamat yang dibuat terikat pada email identitas login dan dapat dipakai lagi tanpa batas waktu. Buka kembali username yang sama untuk menerima OTP berikutnya.
-- **Buat alamat di web sebelum mengirim email ke alamat tersebut.** Catch-all tidak otomatis membuat inbox untuk setiap alamat tujuan.
-- Email tetap bisa diterima ketika browser ditutup. Tiap pesan tersedia selama satu jam sejak diterima; cron menghapus data kedaluwarsa setiap lima menit.
-- Tombol Hapus pesan mengosongkan inbox tanpa menghapus alamat. Akun lain tidak bisa mengambil username yang sudah dimiliki.
-- Browser mengingat username terakhir. Di browser/mesin lain, login dengan email identitas yang sama lalu pilih Nama kustom untuk membukanya kembali.
+- **Buka ulang kapan saja tanpa masa tunggu.** Ketik nama yang sama → inbox kebuka lagi. Frontend menyimpan riwayat token per browser (localStorage), jadi buka ulang bekerja bahkan setelah tab ditutup atau device sama dibuka besoknya. Inbox public yang expired boleh diklaim ulang siapa saja.
+- **Email yang datang sebelum inbox dibuat tetap diterima (auto-buffer).** Worker menampungnya maksimal 24 jam pada alamat penerima persis (lowercase) dan pesan langsung muncul begitu inbox dengan alamat itu dibuat. Tidak pernah berpindah ke alamat lain.
+- **Retensi 30 hari.** Inbox aktif 30 hari (`INBOX_TTL_SECONDS`), pesan tersimpan & terbaca 30 hari, maksimal 50 pesan per inbox. Cron menghapus data kedaluwarsa setiap lima menit.
+- **Deteksi OTP & magic link.** Badge `OTP <kode>` tampil langsung di daftar pesan — klik untuk menyalin tanpa membuka email. Di preview tersedia tombol "Salin kode" dan "Buka Magic Link".
+- **Multi-domain.** Satu worker melayani semua domain di `MAIL_DOMAINS`; suffix mengikuti hostname yang dibuka, tiap domain = inbox independen.
+- Tombol Hapus pesan mengosongkan inbox tanpa menghapus alamat.
 - Hanya menerima email: belum mendukung kirim, balas, atau penyimpanan lampiran. HTML ditampilkan sebagai teks.
 
-Batas implementasi: 1 MiB/email, 50 pesan aktif per inbox, dan 20 permintaan membuat/membuka alamat per IP per jam. Penerimaan OTP bergantung pada kebijakan situs pengirim; tidak semua situs menerima domain temporary email.
+Batas implementasi: 1 MiB/email, 50 pesan per inbox, dan rate limit `INBOX_PER_HOUR` inbox per IP per jam (0 = tanpa batas). Penerimaan OTP bergantung pada kebijakan situs pengirim; tidak semua situs menerima domain temporary email.
 
 ## Persiapan
 
