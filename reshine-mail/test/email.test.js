@@ -9,5 +9,5 @@ const run=async({expired=false,size=100,html=false}={})=>{
  return{saved,rejected};
 };
 test('real MIME parser stores received message',async()=>{const r=await run();assert.equal(r.saved[3],'Inbox test');assert.equal(r.saved[4].trim(),'Code 123456');assert.equal(r.rejected,undefined);});
-test('HTML-only message is stored as text without scripts',async()=>{const r=await run({html:true});assert.equal(r.saved[4],'Code 123456');});
+test('HTML-only message is stored as text without scripts',async()=>{const r=await run({html:true});assert.equal(r.saved[4].trim(),'Code 123456');});
 test('inactive and oversized emails are rejected before storage',async()=>{for(const options of [{expired:true},{size:1048577}]){const r=await run(options);assert.ok(r.rejected);assert.equal(r.saved,undefined);}});

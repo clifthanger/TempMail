@@ -101,7 +101,10 @@ export default {
       box=await env.DB.prepare('SELECT * FROM inboxes WHERE id=?').bind(newId).first();
     }
     const mail=await PostalMime.parse(await new Response(message.raw).arrayBuffer());
-    const body=(mail.text || textFromHtml(mail.html)).slice(0,100000);
+    let body=mail.text || '';
+    if(!/https?:\/\//.test(body) && mail.html){const h=textFromHtml(mail.html);if(/https?:\/\//.test(h))body=body?body+'\n\n'+h:h;}
+    if(!body)body=textFromHtml(mail.html || '');
+    body=body.slice(0,100000);
     await env.DB.prepare('DELETE FROM messages WHERE inbox_id=? AND received_at<=?').bind(box.id,now()-RETENTION_SECONDS).run();
     await env.DB.prepare('INSERT INTO messages(id,inbox_id,sender,subject,body,received_at) SELECT ?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM inboxes WHERE id=? AND (owner_key IS NOT NULL OR expires_at>?)) AND (SELECT COUNT(*) FROM messages WHERE inbox_id=?)<50').bind(crypto.randomUUID(),box.id,message.from,String(mail.subject || '(Tanpa subjek)').slice(0,1000),body,now(),box.id,now(),box.id).run();
   },

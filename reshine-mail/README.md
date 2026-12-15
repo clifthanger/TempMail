@@ -9,7 +9,7 @@ Web inbox temporary email di Cloudflare Workers + D1 + Email Routing. Tidak perl
 - **Buka ulang kapan saja tanpa masa tunggu.** Ketik nama yang sama → inbox kebuka lagi. Frontend menyimpan riwayat token per browser (localStorage), jadi buka ulang bekerja bahkan setelah tab ditutup. Inbox public yang expired boleh diklaim ulang siapa saja.
 - **Email yang datang sebelum inbox dibuat tetap diterima (auto-buffer).** Worker menampungnya maksimal 24 jam pada alamat penerima persis (lowercase) dan pesan langsung muncul begitu inbox dengan alamat itu dibuat. Tidak pernah berpindah ke alamat lain.
 - **Retensi 30 hari.** Inbox aktif 30 hari (`INBOX_TTL_SECONDS`), pesan tersimpan & terbaca 30 hari, maksimal 50 pesan per inbox. Cron menghapus data kedaluwarsa setiap lima menit.
-- **Deteksi OTP & magic link.** Badge `OTP <kode>` tampil langsung di daftar pesan — klik untuk menyalin tanpa membuka email. Di preview tersedia tombol "Salin kode" dan "Buka Magic Link".
+- **Deteksi OTP & magic link.** Badge `OTP <kode>` tampil langsung di daftar pesan — klik untuk menyalin tanpa membuka email. Di preview tersedia tombol "Salin kode" dan "Buka Magic Link", dan URL di isi email dirender sebagai hyperlink (buka tab baru) dengan label domain.
 - **Multi-domain.** Satu worker melayani semua domain di `MAIL_DOMAINS`; suffix mengikuti hostname yang dibuka, tiap domain = inbox independen.
 - Hanya menerima email: belum mendukung kirim, balas, atau penyimpanan lampiran. HTML ditampilkan sebagai teks.
 
